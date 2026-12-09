@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { registerService } from '../services/auth.service';
 
 const Register = () => {
     const [formData,setFormData]=useState({
@@ -7,16 +8,24 @@ const Register = () => {
         email:"",
         password:""
     });
+    const navigate=useNavigate();
     const handleOnchage=(e)=>{
         const name=e.target.name;
         const value=e.target.value;
         const newFormdata={...formData,[name]:value};
         setFormData(newFormdata);
     }
-    const handleOnSubmit=(e)=>{
+    const handleOnSubmit=async(e)=>{
         e.preventDefault();
-        //api call for register
-        console.log(formData);
+        try {
+            const response=await registerService(formData);
+            console.log(response);
+            if(response.status===201){
+                navigate("/login")
+            }
+        } catch (error) {
+           console.log(error) 
+        }
     }
   return (
     <div className="container">

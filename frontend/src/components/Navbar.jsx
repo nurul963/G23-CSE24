@@ -1,6 +1,19 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { logout } from '../services/auth.service';
+import { toast } from 'react-toastify';
 const Navbar = () => {
+    const navigate=useNavigate();
+    const handleLogout=async()=>{
+        const response=await logout();
+        console.log(response);
+        if(response && response.status===200){
+            sessionStorage.clear();
+            toast.error(response.data.message);
+            navigate("/login");
+        }
+        
+    }
     return (
 
         <nav className="navbar navbar-expand-lg navbar-light bg-dark">
@@ -19,6 +32,14 @@ const Navbar = () => {
                     </li>
                     <li className="nav-item">
                         <Link className="nav-link text-light" to="/contact">Contact</Link>
+                    </li>
+                    <li className="nav-item">
+                        <Link className="nav-link text-light" to="/login">Login</Link>
+                    </li>
+                    <li className="nav-item">
+                        <button 
+                        onClick={handleLogout}
+                        className="nav-link text-light btn btn-secondary" >Logout</button>
                     </li>
                 </ul>
                 

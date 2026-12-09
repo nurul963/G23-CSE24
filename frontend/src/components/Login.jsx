@@ -1,12 +1,36 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { loginService } from '../services/auth.service';
+import { toast } from 'react-toastify';
+import { useAuth } from '../context/Authprovider';
 
 const Login = () => {
     const [email,setEmail]=useState("");
     const [password,setPassword]=useState("");
-    const handleOnSubmit=(e)=>{
+    const navigate=useNavigate();
+    const {setToken}=useAuth();
+    const handleOnSubmit=async(e)=>{
         e.preventDefault();
-        console.log({email,password});
+        try {
+           const response=await loginService({email,password});
+           console.log(response); 
+           if(response && response.status===200){
+            const data=response.data;
+            sessionStorage.setItem("authorization",data.accessToken);
+            setToken(data.accessToken);
+            sessionStorage.setItem("user",JSON.stringify({
+                name:data.name,
+                id:data.id,
+                email:data.email
+            }));
+            setEmail("");
+            setPassword("");
+            toast.success(data.message);
+            navigate("/");
+           }
+        } catch (error) {
+            console.error(error.message);
+        }
     }
   return (
     <div className="container">

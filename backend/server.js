@@ -8,7 +8,7 @@ import studentProfile from './routes/studentRoute.js'
 const app=express();
 app.use(express.json());
 const corsOption={
-    origin:"*",
+    origin:"*"
 }
 app.use(cors(corsOption));
 app.use(cookieParser());
